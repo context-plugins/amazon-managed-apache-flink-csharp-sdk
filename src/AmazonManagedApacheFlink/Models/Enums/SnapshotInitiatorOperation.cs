@@ -1,0 +1,45 @@
+using System;
+using System.Text.Json.Serialization;
+using AmazonManagedApacheFlink.Core.Enum;
+
+namespace AmazonManagedApacheFlink.Models.Enums;
+
+/// <summary>
+/// The operation that created the snapshot.
+/// </summary>
+[JsonConverter(typeof(StringEnumConverter<SnapshotInitiatorOperation>))]
+public sealed class SnapshotInitiatorOperation : OpenStringEnum<SnapshotInitiatorOperation>
+{
+    private SnapshotInitiatorOperation(string value) : base(value)
+    {
+    }
+
+    public static readonly SnapshotInitiatorOperation CreateSnapshot = new("CreateSnapshot");
+
+    public static readonly SnapshotInitiatorOperation ImportSnapshot = new("ImportSnapshot");
+
+    public static readonly SnapshotInitiatorOperation SystemCreateSnapshot = new("SystemCreateSnapshot");
+
+    public TResult Match<TResult>(Func<TResult> onCreateSnapshot,
+        Func<TResult> onImportSnapshot,
+        Func<TResult> onSystemCreateSnapshot,
+        Func<string, TResult> otherwise) =>
+        this switch
+        {
+            _ when this == CreateSnapshot => onCreateSnapshot(),
+            _ when this == ImportSnapshot => onImportSnapshot(),
+            _ when this == SystemCreateSnapshot => onSystemCreateSnapshot(),
+            _ => otherwise(Value)
+        };
+
+    public void Match(Action onCreateSnapshot,
+        Action onImportSnapshot,
+        Action onSystemCreateSnapshot,
+        Action<string> otherwise)
+    {
+        if (this == CreateSnapshot) onCreateSnapshot();
+        else if (this == ImportSnapshot) onImportSnapshot();
+        else if (this == SystemCreateSnapshot) onSystemCreateSnapshot();
+        else otherwise(Value);
+    }
+}
